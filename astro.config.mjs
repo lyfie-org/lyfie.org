@@ -1,6 +1,42 @@
 // @ts-check
+import { execFileSync } from "node:child_process";
 import { defineConfig } from "astro/config";
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
+
+const git = (args = [""]) =>
+  execFileSync("git", ["--literal-pathspecs", ...args], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"]
+  }).trim();
+
+const PAGE_SOURCES = new Map(
+  Object.entries({
+    "/": ["src/pages/index.astro", "src/data", "src/content"],
+    "/projects/": ["src/pages/projects/index.astro", "src/content/projects"],
+    "/changelog/": ["src/pages/changelog/index.astro", "src/content/changelog"],
+    "/manifesto/": ["src/pages/manifesto.astro"],
+    "/contribute/": ["src/pages/contribute.astro", "src/content/projects"]
+  })
+);
+
+function lastModified(path = "") {
+  const slug = path.match(/^\/projects\/([^/]+)\/$/)?.[1];
+  const sources = slug
+    ? [
+        "src/pages/projects/[slug].astro",
+        `src/content/projects/${slug}.md`,
+        "src/data/media.ts"
+      ]
+    : PAGE_SOURCES.get(path);
+  if (!sources) return undefined;
+  try {
+    if (git(["rev-parse", "--is-shallow-repository"]) === "true") return undefined;
+    const date = git(["log", "-1", "--format=%cI", "--", ...sources]);
+    return date ? new Date(date).toISOString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export default defineConfig({
   site: "https://www.lyfie.org",
@@ -12,7 +48,7 @@ export default defineConfig({
       // HTML pages only: the 404 and the plain-text twins (/llms.txt,
       // /projects/*.md, the RSS feed) are linked from the pages themselves.
       filter: (page) => !/\/404\/?$|\.(txt|md|xml)\/?$/.test(page),
-      // Home and products first; every build is a fresh look at the content.
+      // Home and products first.
       serialize: (item) => {
         const path = new URL(item.url).pathname;
         const priority =
@@ -25,7 +61,7 @@ export default defineConfig({
                 : 0.7;
         return {
           ...item,
-          lastmod: new Date().toISOString(),
+          lastmod: lastModified(path),
           changefreq:
             path === "/changelog/" ? ChangeFreqEnum.WEEKLY : ChangeFreqEnum.MONTHLY,
           priority

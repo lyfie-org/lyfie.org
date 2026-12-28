@@ -99,8 +99,9 @@ export function homeGraph(
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         name: "Lyfie",
+        alternateName: "lyfie.org",
         description: DESCRIPTION,
         inLanguage: "en",
         publisher: org

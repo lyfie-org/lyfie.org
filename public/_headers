@@ -10,6 +10,9 @@
   Permissions-Policy: geolocation=(), microphone=(), camera=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
 
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
 # Content-hashed filenames: safe to cache for a year.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

@@ -41,7 +41,7 @@
   "bugs": {
     "url": "https://github.com/lyfie-org/lyfie.org/issues"
   },
-  "homepage": "https://lyfie.org",
+  "homepage": "https://www.lyfie.org",
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "astro": "~7.2.10",
