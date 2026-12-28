@@ -24,7 +24,7 @@ pnpm dev          # http://localhost:4321
 Everything machine-readable is generated from the same content as the pages:
 
 - `/llms.txt` and `/llms-full.txt` ([llmstxt.org](https://llmstxt.org)), plus `/projects/<slug>.md` for each project
-- `/sitemap-index.xml` (HTML pages only, with priorities) and `/changelog/rss.xml`
+- `/sitemap-index.xml` (HTML pages only, with priorities; `lastmod` comes from git history and is left out in a shallow clone) and `/changelog/rss.xml`
 - schema.org JSON-LD: Organization, Person, WebSite, SoftwareApplication/SoftwareSourceCode, FAQPage, BreadcrumbList
 - `public/robots.txt` welcomes search and AI crawlers by name
 

@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { getImage } from "astro:assets";
-import { SITE_URL } from "../../data/site";
+import { SITE_NAME, SITE_URL } from "../../data/site";
 import Base from "../../layouts/Base.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
@@ -40,7 +40,12 @@ const cover = p.cover
   ? new URL((await getImage({ src: p.cover, width: 1200, format: "webp" })).src, SITE_URL)
       .href
   : undefined;
-const org = { "@id": `${SITE_URL}/#organization` };
+const org = {
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: SITE_NAME,
+  url: `${SITE_URL}/`
+};
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -86,7 +91,7 @@ const jsonLd = {
 ---
 
 <Base
-  title={`${p.name} — ${p.tagline.replace(/\.$/, "")}`}
+  title={`${p.name} — ${p.seoTitle ?? p.tagline.replace(/\.$/, "")}`}
   description={`${p.name} is ${p.tagline.charAt(0).toLowerCase()}${p.tagline.slice(1)} Free and open source${p.license ? ` (${p.license})` : ""}, from Lyfie.`}
   image={p.cover}
   imageAlt={p.coverAlt}
