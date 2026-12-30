@@ -83,6 +83,18 @@ const loading = eager ? "eager" : "lazy";
       aria-hidden="true"
     ></video>
   </div>
+  <button class="clip__toggle" type="button" aria-label="Pause clip" data-clip-toggle>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path class="clip__pause" d="M3 2h3v10H3zM8 2h3v10H8z"></path>
+      <path class="clip__play" d="M3.5 1.5v11l9-5.5z"></path>
+    </svg>
+  </button>
 </figure>
 
 <script>
@@ -96,7 +108,8 @@ const loading = eager ? "eager" : "lazy";
       video: figure.querySelector("video")!,
       src: figure.dataset.clip!,
       themed: figure.hasAttribute("data-themed"),
-      visible: false
+      visible: false,
+      stopped: false
     })
   );
 
@@ -109,7 +122,7 @@ const loading = eager ? "eager" : "lazy";
       c.figure.classList.remove("is-playing");
       c.video.src = want;
     }
-    if (c.visible && !reduce.matches) void c.video.play().catch(() => {});
+    if (c.visible && !c.stopped && !reduce.matches) void c.video.play().catch(() => {});
     else c.video.pause();
   }
 
@@ -118,6 +131,13 @@ const loading = eager ? "eager" : "lazy";
     // never gives way to an empty box while the first frame decodes.
     c.video.addEventListener("timeupdate", () => {
       if (c.video.currentTime > 0.05) c.figure.classList.add("is-playing");
+    });
+    const toggle = c.figure.querySelector<HTMLButtonElement>("[data-clip-toggle]")!;
+    toggle.addEventListener("click", () => {
+      c.stopped = !c.stopped;
+      c.figure.classList.toggle("is-stopped", c.stopped);
+      toggle.setAttribute("aria-label", c.stopped ? "Play clip" : "Pause clip");
+      sync(c);
     });
     if (reduce.matches) {
       c.video.controls = true;
@@ -154,6 +174,7 @@ const loading = eager ? "eager" : "lazy";
 
 <style>
   .clip {
+    position: relative;
     margin: 0;
     min-width: 0;
   }
@@ -198,5 +219,45 @@ const loading = eager ? "eager" : "lazy";
   .clip.is-playing .clip__video,
   .clip__video[controls] {
     opacity: 1;
+  }
+
+  .clip__toggle {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    display: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    color: var(--text-h);
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  .clip__toggle:hover {
+    border-color: var(--border-focus);
+  }
+
+  .clip__toggle:focus-visible {
+    border-radius: 50%;
+  }
+
+  .clip__play,
+  .clip.is-stopped .clip__pause {
+    display: none;
+  }
+
+  .clip.is-stopped .clip__play {
+    display: inline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .clip__toggle {
+      display: grid;
+    }
   }
 </style>

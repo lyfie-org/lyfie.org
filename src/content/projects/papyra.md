@@ -1,6 +1,12 @@
 ---
 name: Papyra
 tagline: A calm, self-hosted home for your notes.
+headline: A calm home for your notes, on your own server.
+highlights:
+  - Every note is a plain Markdown file
+  - No telemetry, analytics or crash reports
+  - Live collaboration, comments and locked notes
+  - One Docker container on a NAS, a Pi or a VPS
 type: app
 status: stable
 license: GPL-3.0

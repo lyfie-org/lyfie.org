@@ -1,0 +1,100 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import Clip from "./Clip.astro";
+import Icon from "./Icon.astro";
+import type { Clip as ClipData } from "../data/media";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  clip?: ClipData;
+}
+
+const { project, clip } = Astro.props;
+const p = project.data;
+---
+
+<article class="tile" data-reveal>
+  {clip && (
+    <Clip
+      src={clip.src}
+      themed={clip.themed}
+      width={clip.width}
+      height={clip.height}
+      label={clip.label}
+    />
+  )}
+  <div class="tile__copy">
+    <p class="tile__brand">
+      {p.logo && <Image src={p.logo} alt="" width={32} height={32} densities={[1, 2]} />}
+      <span translate="no">{p.name}</span>
+    </p>
+    <h3>{p.headline ?? p.tagline}</h3>
+    <p class="tile__actions">
+      <a class="btn" href={`/projects/${project.id}/`}>
+        Explore {p.name}
+        <Icon name="arrow-right" size={16} />
+      </a>
+      {p.site && (
+        <a class="btn btn--ghost" href={p.site} rel="noopener noreferrer">
+          {new URL(p.site).hostname.replace(/^www\./, "")}
+          <Icon name="external" size={14} />
+        </a>
+      )}
+    </p>
+  </div>
+</article>
+
+<style>
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .tile :global(.clip) {
+    --clip-ratio: 16 / 9 !important;
+  }
+
+  .tile :global(.clip__poster),
+  .tile :global(.clip__video) {
+    object-position: top;
+  }
+
+  .tile__copy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .tile__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    font-weight: 500;
+    color: var(--text-h);
+  }
+
+  .tile__brand img {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .tile h3 {
+    font-size: clamp(24px, 1.6vw + 14px, 32px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 22ch;
+    margin-bottom: var(--space-5);
+  }
+
+  .tile__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: auto 0 0;
+  }
+</style>

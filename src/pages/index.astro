@@ -3,21 +3,14 @@ import { Image, getImage } from "astro:assets";
 import { getCollection, getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import ChangelogList from "../components/ChangelogList.astro";
-import ProductRow from "../components/ProductRow.astro";
-import Frame from "../components/Frame.astro";
-import CodeBlock from "../components/CodeBlock.astro";
+import ProductTile from "../components/ProductTile.astro";
+import StatRow from "../components/StatRow.astro";
+import { homeStats } from "../lib/stats";
 import Clip from "../components/Clip.astro";
-import ClipGallery from "../components/ClipGallery.astro";
 import { MEDIA } from "../data/media";
-import StatusBadge from "../components/StatusBadge.astro";
 import logo from "../assets/logos/lyfie.png";
-import papyraLight from "../assets/shots/papyra-desk-light.png";
-import papyraDark from "../assets/shots/papyra-desk-dark.png";
 import { FAQ, homeGraph } from "../data/about";
 import {
-  CREATOR_NAME,
-  CREATOR_URL,
   DESCRIPTION,
   GITHUB_ORG_URL,
   GOOD_FIRST_ISSUES_URL,
@@ -29,12 +22,8 @@ import {
 const projects = (await getCollection("projects")).sort(
   (a, b) => a.data.order - b.data.order
 );
-const shipped = projects.filter((p) => p.data.status === "stable");
+const shipped = projects.filter((p) => p.data.featured && p.data.page);
 const upcoming = projects.filter((p) => p.data.featured && p.data.status === "planned");
-const licenses = [...new Set(shipped.map((p) => p.data.license).filter(Boolean))];
-
-const luthor = (await getEntry("projects", "luthor"))!;
-const papyra = (await getEntry("projects", "papyra"))!;
 
 const covers: Record<string, string> = {};
 for (const p of projects) {
@@ -44,15 +33,7 @@ for (const p of projects) {
 }
 const jsonLd = homeGraph(projects, covers);
 
-const COUNT = ["None", "One", "Two", "Three", "Four", "Five"];
-const shippedWord = COUNT[shipped.length] ?? String(shipped.length);
-
-const facts = [
-  { icon: "box", text: `${shippedWord} finished products` },
-  { icon: "file", text: `${licenses.join(" & ")} licensed` },
-  { icon: "shield", text: "No trackers, ever" },
-  { icon: "server", text: "Runs on your hardware" }
-] as const;
+const stats = await homeStats();
 
 const promises = [
   {
@@ -93,15 +74,10 @@ const helps = [
   }
 ] as const;
 
-const clip = (project: string, src: string) =>
-  MEDIA[project]!.find((c) => c.src.endsWith(`/${src}`))!;
-const heroPapyra = clip("papyra", "drop");
-const rowLuthor = clip("luthor", "embeds");
-const galleryPapyra = MEDIA.papyra!.filter((c) => c !== heroPapyra);
-const galleryLuthor = MEDIA.luthor!.filter((c) => c !== rowLuthor);
-
-// From Luthor's README quick start.
-const luthorInstall = "npm install @lyfie/luthor react react-dom";
+const clip = (project: string, src?: string) =>
+  MEDIA[project]?.find((c) => c.src.endsWith(`/${src}`)) ?? MEDIA[project]?.[0];
+const heroPapyra = clip("papyra", "drop")!;
+const TILE_CLIPS: Record<string, string> = { papyra: "write", luthor: "slash" };
 ---
 
 <Base title={`Lyfie — ${TAGLINE}`} description={DESCRIPTION} bareTitle>
@@ -139,12 +115,6 @@ const luthorInstall = "npm install @lyfie/luthor react react-dom";
           lyfie-org on GitHub
         </a>
       </div>
-      <p class="hero__note">
-        Built in the open by{" "}
-        <a href={CREATOR_URL} rel="noopener noreferrer">
-          {CREATOR_NAME}
-        </a>
-      </p>
 
       {/* Papyra, moving: a glimpse before a word of explanation. */}
       <div class="hero__stage">
@@ -164,176 +134,53 @@ const luthorInstall = "npm install @lyfie/luthor react react-dom";
     </div>
   </section>
 
-  <!-- ----------------------------------------------------------- facts -->
-  <section class="facts" aria-label="At a glance">
-    <ul class="wrap facts__list">
-      {facts.map((f) => (
-        <li>
-          <Icon name={f.icon} size={18} />
-          {f.text}
-        </li>
-      ))}
-    </ul>
+  <section class="numbers" aria-labelledby="numbers-title">
+    <div class="wrap">
+      <h2 class="sr-only" id="numbers-title">
+        Lyfie in numbers
+      </h2>
+      <StatRow stats={stats} />
+    </div>
   </section>
 
-  <!-- -------------------------------------------------------- products -->
   <section class="section" id="products">
-    <div class="wrap wrap--wide">
+    <div class="wrap">
       <header class="intro" data-reveal>
-        <p class="eyebrow">Shipped</p>
-        <h2>
-          Two finished tools.
-          <br />
-          Both free.
-        </h2>
-        <p class="lede">
-          Each has its own site and docs. One is the notes app; the other is the editor
-          inside it.
-        </p>
+        <h2>Two finished tools. Both free.</h2>
       </header>
-
-      <div class="rows">
-        <ProductRow
-          project={papyra}
-          eyebrow="For everyone"
-          title="A calm home for your notes, on your own server."
-          ticks={[
-            "Every note is a plain Markdown file",
-            "No telemetry, analytics or crash reports",
-            "Live collaboration, comments and locked notes",
-            "One Docker container — a NAS, a Pi or a VPS"
-          ]}
-        >
-          <Fragment slot="pitch">
-            As easy as sticky notes, as deep as a wiki. Bring your Google Keep or Obsidian
-            notes and they stay yours. Its editor is <a href="#luthor">Luthor</a>.
-          </Fragment>
-          <Frame title="papyra.app">
-            <Image
-              class="shot--light"
-              src={papyraLight}
-              alt="The Papyra desk: colourful note cards in a grid, with a sidebar of collections"
-              widths={[640, 960, 1280]}
-              sizes="(max-width: 56rem) 100vw, 640px"
-            />
-            <Image
-              class="shot--dark"
-              src={papyraDark}
-              alt="The Papyra desk in dark mode: colourful note cards in a grid, with a sidebar of collections"
-              widths={[640, 960, 1280]}
-              sizes="(max-width: 56rem) 100vw, 640px"
-            />
-          </Frame>
-        </ProductRow>
-
-        <ProductRow
-          project={luthor}
-          flip
-          eyebrow="For developers"
-          title="An editor you can ship today — and own forever."
-          ticks={[
-            "Polished presets that work on day one",
-            "A headless, typed runtime for full control",
-            "Markdown in, Markdown out — losslessly",
-            "React, Next.js, Astro, Vite and Remix"
-          ]}
-        >
-          <Fragment slot="pitch">
-            A TypeScript-first rich-text editor for React, built on Meta’s Lexical. Start
-            with a preset, go headless when you need every pixel. MIT, no paid tier.
-          </Fragment>
-          <Clip
-            src={rowLuthor.src}
-            width={rowLuthor.width}
-            height={rowLuthor.height}
-            label={rowLuthor.label}
+      <div class="tiles">
+        {shipped.map((project) => (
+          <ProductTile
+            project={project}
+            clip={clip(project.id, TILE_CLIPS[project.id])}
           />
-          <div class="row__install">
-            <CodeBlock code={luthorInstall} label="Terminal" lang="bash" />
-          </div>
-        </ProductRow>
-      </div>
-    </div>
-  </section>
-
-  <!-- ---------------------------------------------------------- gallery -->
-  <section class="section section--tint" id="see-it">
-    <div class="wrap wrap--wide">
-      <header class="intro" data-reveal>
-        <p class="eyebrow">See them at work</p>
-        <h2>
-          Simple to use.
-          <br />
-          Lovely to look at.
-        </h2>
-        <p class="lede">No manual needed. A few seconds of each, exactly as they run.</p>
-      </header>
-
-      <div class="showcase">
-        <header class="showcase__head" data-reveal>
-          <h3>
-            Papyra <span>· for your notes</span>
-          </h3>
-          <a href={papyra.data.site} rel="noopener noreferrer">
-            Try it at papyra.app <Icon name="external" size={14} />
-          </a>
-        </header>
-        <ClipGallery clips={galleryPapyra} />
-      </div>
-
-      <div class="showcase">
-        <header class="showcase__head" data-reveal>
-          <h3>
-            Luthor <span>· for the apps you build</span>
-          </h3>
-          <a href={luthor.data.site} rel="noopener noreferrer">
-            Play with it at luthor.fyi <Icon name="external" size={14} />
-          </a>
-        </header>
-        <ClipGallery clips={galleryLuthor} />
-      </div>
-    </div>
-  </section>
-
-  <!-- ------------------------------------------------------ coming next -->
-  {upcoming.length > 0 && (
-    <section class="section" id="next">
-      <div class="wrap wrap--narrow">
-        <header class="intro" data-reveal>
-          <p class="eyebrow">In development</p>
-          <h2>What’s next.</h2>
-        </header>
-        {upcoming.map(({ data: p }) => (
-          <article class="card next" style={`--project: ${p.accent}`} data-reveal>
-            <div class="next__head">
-              <span class="next__icon" aria-hidden="true">
-                <Icon name="wallet" size={22} />
-              </span>
-              <div>
-                <h3 class="next__name">
-                  <span class="next__dot" aria-hidden="true"></span>
-                  {p.name}
-                </h3>
-                <p class="meta">
-                  {p.type} · {p.points.join(" · ")}
-                </p>
-              </div>
-              <StatusBadge status={p.status} />
-            </div>
-            <p class="next__tagline">{p.tagline}</p>
-            <p>
-              Personal finance without handing your bank history to anyone. Like
-              everything Lyfie makes, it will run on your own machine, keep your data
-              there, and be free. Not public yet — it ships when it is ready, not before.
-            </p>
-            <p class="next__actions">
-              <a class="btn btn--ghost" href={GITHUB_ORG_URL} rel="noopener noreferrer">
-                <Icon name="github" size={16} />
-                Watch on GitHub
-              </a>
-            </p>
-          </article>
         ))}
+      </div>
+    </div>
+  </section>
+
+  {upcoming.length > 0 && (
+    <section class="section section--tint" id="next">
+      <div class="wrap next">
+        <div data-reveal>
+          <h2>In development</h2>
+          <p>
+            Three more self-hosted apps, being built now. None is ready to rely on yet.
+          </p>
+        </div>
+        <ul class="next__list">
+          {upcoming.map(({ data: p }, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 80}ms`}>
+              <h3 translate="no">{p.name}</h3>
+              <p>{p.tagline}</p>
+              <a href={p.repo ?? GITHUB_ORG_URL} rel="noopener noreferrer">
+                {p.repo ? "Follow the build" : "Watch lyfie-org"}
+                <span class="sr-only"> for {p.name}</span>
+                <Icon name="external" size={14} />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )}
@@ -362,28 +209,6 @@ const luthorInstall = "npm install @lyfie/luthor react react-dom";
           <Icon name="arrow-right" size={16} />
         </a>
       </p>
-    </div>
-  </section>
-
-  <!-- -------------------------------------------------------- changelog -->
-  <section class="section section--tint">
-    <div class="wrap split split--top">
-      <div data-reveal>
-        <p class="eyebrow">Built in public</p>
-        <h2>Shipping, out loud.</h2>
-        <p>
-          Every release, fix and experiment happens in the open on GitHub. Here is what
-          landed most recently.
-        </p>
-        <p>
-          <a href="/changelog/">
-            Full changelog <Icon name="arrow-right" size={14} />
-          </a>
-        </p>
-      </div>
-      <div data-reveal style="--reveal-delay:120ms">
-        <ChangelogList limit={4} />
-      </div>
     </div>
   </section>
 
@@ -501,59 +326,16 @@ const luthorInstall = "npm install @lyfie/luthor react react-dom";
     justify-content: center;
   }
 
-  .hero__note {
-    margin: var(--space-5) 0 0;
-    font-size: var(--fs-xs);
-    color: var(--text);
-  }
-
-  .hero__note a {
-    color: inherit;
-    text-decoration-color: var(--border-hover);
-  }
-
-  .hero__note a:hover {
-    color: var(--accent-text);
-  }
-
-  /* ----------------------------------------------------------- facts */
-  .facts {
+  .numbers {
+    padding-block: var(--space-10);
     border-block: 1px solid var(--border);
     background: color-mix(in srgb, var(--surface) 55%, transparent);
   }
 
-  .facts__list {
-    list-style: none;
-    margin-block: 0;
-    padding-block: var(--space-5);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-around;
-    gap: var(--space-4) var(--space-8);
-  }
-
-  .facts__list li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--fs-sm);
-    font-weight: 500;
-    color: var(--text-h);
-  }
-
-  .facts__list :global(svg) {
-    flex: none;
-    color: var(--accent-text);
-  }
-
-  /* -------------------------------------------------------- products */
-  .rows {
+  .tiles {
     display: grid;
-    gap: clamp(var(--space-10), 6vw, 5rem);
-  }
-
-  .row__install {
-    margin-top: var(--space-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(var(--space-10), 5vw, 4rem) clamp(var(--space-6), 4vw, var(--space-12));
   }
 
   /* ------------------------------------------------------- hero stage */
@@ -589,100 +371,64 @@ const luthorInstall = "npm install @lyfie/luthor react react-dom";
     transform: translateY(calc(-100% - var(--space-2)));
   }
 
-  /* ---------------------------------------------------------- gallery */
-  .showcase + .showcase {
-    margin-top: clamp(var(--space-10), 6vw, 5rem);
-  }
-
-  .showcase__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-6);
-    margin-bottom: var(--space-8);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .showcase__head h3 {
-    margin: 0;
-    font-size: clamp(24px, 1.6vw + 14px, 32px);
-  }
-
-  .showcase__head h3 span {
-    color: var(--text);
-  }
-
-  .showcase__head a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: var(--fs-sm);
-    font-weight: 500;
-  }
-
-  /* ----------------------------------------------------- coming next */
   .next {
-    gap: var(--space-4);
-    padding: var(--space-6);
-  }
-
-  .next__head {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: var(--space-4);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-8) clamp(var(--space-8), 6vw, 5rem);
+    align-items: start;
   }
 
-  .next__icon {
-    display: inline-grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-md);
-    background: var(--accent-bg);
-    color: var(--accent-text);
+  .next > div p {
+    margin: 0;
+    font-size: var(--fs-md);
+    line-height: 1.6;
+    max-width: 32ch;
   }
 
-  .next__name {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
+  .next__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .next__list li {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-6);
+    align-items: baseline;
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+
+  .next__list li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .next__list li:last-child {
+    padding-bottom: 0;
+  }
+
+  .next__list h3 {
     margin: 0;
     font-size: var(--fs-xl);
   }
 
-  /* Dabu's own colour, as a dot only: Lyfie's palette owns the page. */
-  .next__dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--project);
+  .next__list p {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    max-width: 44ch;
   }
 
-  .next .meta {
-    margin: var(--space-1) 0 0;
-  }
-
-  .next__tagline {
-    font: 400 var(--fs-lg) / 1.35 var(--heading);
-    color: var(--text-h);
-  }
-
-  .next__actions {
-    margin-top: var(--space-2);
-  }
-
-  @media (max-width: 30rem) {
-    .next__head {
-      grid-template-columns: auto 1fr;
-    }
-
-    .next__head :global(.badge) {
-      grid-column: 1 / -1;
-      justify-self: start;
-    }
+  .next__list a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    white-space: nowrap;
   }
 
   /* -------------------------------------------------------- promises */
@@ -725,11 +471,20 @@ const luthorInstall = "npm install @lyfie/luthor react react-dom";
     margin: 0;
   }
 
-  @media (max-width: 40rem) {
-    .facts__list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      justify-content: start;
+  @media (max-width: 56rem) {
+    .next {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .next__list li {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
     }
   }
 </style>

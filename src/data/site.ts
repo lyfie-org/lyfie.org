@@ -24,8 +24,8 @@ export const CREATOR_URL = "https://www.rahulnsanand.com";
 export const CREATOR_GITHUB_URL = "https://github.com/rahulnsanand";
 
 export const NAV = [
-  { href: "/projects/", label: "Projects" },
+  { href: "/projects/papyra/", label: "Papyra" },
+  { href: "/projects/luthor/", label: "Luthor" },
   { href: "/manifesto/", label: "Manifesto" },
-  { href: "/changelog/", label: "Changelog" },
   { href: "/contribute/", label: "Contribute" }
 ] as const;

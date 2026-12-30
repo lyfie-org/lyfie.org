@@ -1,21 +1,13 @@
 ---
 import { getCollection, render } from "astro:content";
 
-interface Props {
-  /** Show only the newest N entries, titles only (home page). */
-  limit?: number;
-}
-
-const { limit } = Astro.props;
-const compact = limit !== undefined;
-
 const all = (await getCollection("changelog")).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 const entries = await Promise.all(
-  (compact ? all.slice(0, limit) : all).map(async (e) => ({
+  all.map(async (e) => ({
     ...e,
-    Content: compact ? null : (await render(e)).Content,
+    Content: (await render(e)).Content,
     hasBody: Boolean(e.body?.trim())
   }))
 );
@@ -39,7 +31,7 @@ const kindClass = {
 } as const;
 ---
 
-<ol class:list={["log", { "log--compact": compact }]}>
+<ol class="log">
   {entries.map(({ data, Content, hasBody }) => (
     <li class="log__entry">
       <time class="meta" datetime={data.date.toISOString().slice(0, 10)}>
@@ -63,7 +55,7 @@ const kindClass = {
             data.title
           )}
         </p>
-        {Content && hasBody && (
+        {hasBody && (
           <div class="log__more">
             <Content />
           </div>
@@ -88,10 +80,6 @@ const kindClass = {
     gap: var(--space-4);
     padding-top: var(--space-5);
     border-top: 1px solid var(--border);
-  }
-
-  .log--compact .log__entry {
-    padding-top: var(--space-4);
   }
 
   .log__entry time {

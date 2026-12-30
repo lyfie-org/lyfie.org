@@ -2,6 +2,12 @@
 name: Luthor
 tagline: A TypeScript-first rich-text editor for React, built on Lexical.
 seoTitle: Rich-text editor for React
+headline: An editor you can ship today and own forever.
+highlights:
+  - Polished presets that work on day one
+  - A headless, typed runtime for full control
+  - Markdown in, Markdown out, losslessly
+  - React, Next.js, Astro, Vite and Remix
 type: library
 status: stable
 license: MIT

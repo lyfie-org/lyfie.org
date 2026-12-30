@@ -49,6 +49,12 @@ const { clips } = Astro.props;
     max-width: 44ch;
   }
 
+  @media (min-width: 48.01rem) {
+    .gallery__item:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
   @media (max-width: 48rem) {
     .gallery {
       grid-template-columns: minmax(0, 1fr);
