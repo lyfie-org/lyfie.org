@@ -10,7 +10,9 @@ import Icon from "../../components/Icon.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import Clip from "../../components/Clip.astro";
 import ClipGallery from "../../components/ClipGallery.astro";
+import StatRow from "../../components/StatRow.astro";
 import { MEDIA } from "../../data/media";
+import { projectStats } from "../../lib/stats";
 
 export async function getStaticPaths() {
   // Teasers (page: false) have no page; their cards do not link here either.
@@ -30,6 +32,8 @@ const p = project.data;
 const { Content } = await render(project);
 
 const [lead, ...clips] = MEDIA[project.id] ?? [];
+
+const stats = await projectStats(project.id);
 
 const siblings = (await getCollection("projects", (s) => s.id !== project.id)).sort(
   (a, b) => a.data.order - b.data.order
@@ -127,7 +131,7 @@ const jsonLd = {
           />
         )}
         <div>
-          <h1>{p.name}</h1>
+          <h1 translate="no">{p.name}</h1>
           <p class="lede">{p.tagline}</p>
         </div>
       </div>
@@ -165,6 +169,35 @@ const jsonLd = {
       )}
     </div>
   </section>
+
+  {stats.length > 0 && (
+    <section class="numbers" aria-labelledby="numbers-title">
+      <div class="wrap">
+        <h2 class="sr-only" id="numbers-title">
+          {p.name} in numbers
+        </h2>
+        <StatRow stats={stats} />
+      </div>
+    </section>
+  )}
+
+  {p.headline && (
+    <section class="section">
+      <div class="wrap split">
+        <h2 class="pitch" data-reveal>
+          {p.headline}
+        </h2>
+        <ul class="ticks pitch__ticks" data-reveal>
+          {p.highlights.map((h) => (
+            <li>
+              <Icon name="check" size={16} />
+              {h}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   <section class="section body">
     <div class="wrap layout">
@@ -275,13 +308,30 @@ const jsonLd = {
     margin-top: clamp(var(--space-8), 5vw, var(--space-12));
   }
 
+  .numbers {
+    padding-block: var(--space-10);
+    border-block: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+
+  .pitch {
+    font-size: clamp(30px, 3vw + 14px, 48px);
+    margin: 0;
+  }
+
+  .pitch__ticks {
+    margin: 0;
+    gap: var(--space-3);
+    font-size: var(--fs-md);
+  }
+
   .in-action {
     margin-top: var(--space-8);
   }
 
   .more__grid {
     margin-top: var(--space-6);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   }
 
   .layout {

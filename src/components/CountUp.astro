@@ -1,0 +1,56 @@
+---
+interface Props {
+  value: number;
+}
+
+const { value } = Astro.props;
+const text = value.toLocaleString("en-GB");
+---
+
+<span class="sr-only">{text}</span>
+<span class="count" aria-hidden="true" data-count={value}>
+  {text}
+</span>
+
+<script>
+  const format = new Intl.NumberFormat("en-GB");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const DURATION = 1600;
+
+  function run(el: HTMLElement) {
+    const target = Number(el.dataset.count);
+    if (!target) return;
+    el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / DURATION));
+      el.textContent = format.format(Math.round(target * (1 - (1 - t) ** 4)));
+      if (t < 1) requestAnimationFrame(step);
+      else el.style.minWidth = "";
+    };
+    requestAnimationFrame(step);
+  }
+
+  if (!reduce.matches) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          io.unobserve(e.target);
+          run(e.target as HTMLElement);
+        }
+      },
+      { threshold: 0.2 }
+    );
+    document
+      .querySelectorAll<HTMLElement>("[data-count]")
+      .forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .count {
+    display: inline-block;
+    white-space: nowrap;
+  }
+</style>

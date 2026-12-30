@@ -14,8 +14,10 @@ const projects = defineCollection({
       /** One sentence for cards and the page lede. */
       tagline: z.string(),
       seoTitle: z.string().optional(),
+      headline: z.string().optional(),
+      highlights: z.array(z.string()).default([]),
       type: z.enum(["library", "app", "game"]),
-      /** Honest maturity label. "planned" = in development: no public repo or site yet. */
+      /** Honest maturity label. "planned" = in development: no release yet; the repo may be public. */
       status: z.enum(["stable", "beta", "alpha", "planned"]),
       license: z.string().optional(),
       repo: z.string().url().optional(),

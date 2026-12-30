@@ -1,0 +1,82 @@
+---
+import CountUp from "./CountUp.astro";
+import type { Stat } from "../lib/stats";
+
+interface Props {
+  stats: Stat[];
+}
+
+const { stats } = Astro.props;
+---
+
+<ul class="stats" style={`--stat-count: ${stats.length}`}>
+  {stats.map((s, i) => (
+    <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
+      <span class="stats__value">
+        <CountUp value={s.value} />
+      </span>
+      {s.href ? (
+        <a class="stats__label" href={s.href}>
+          {s.label}
+        </a>
+      ) : (
+        <span class="stats__label">{s.label}</span>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .stats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--stat-count), minmax(0, 1fr));
+  }
+
+  .stats li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-4);
+    text-align: center;
+  }
+
+  .stats li + li {
+    border-left: 1px solid var(--border);
+  }
+
+  .stats__value {
+    font: 400 clamp(26px, 1.4vw + 18px, 38px) / 1.1 var(--sans);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.03em;
+    color: var(--text-h);
+  }
+
+  .stats__label {
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+    color: var(--text);
+  }
+
+  a.stats__label:hover {
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 48rem) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-6);
+    }
+
+    .stats li:nth-child(odd) {
+      border-left: 0;
+    }
+
+    .stats li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
