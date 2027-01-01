@@ -89,8 +89,8 @@ const firstInstallLine = p.install?.trim().split("\n")[0];
   }
 
   .project__head {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
     align-items: center;
   }
@@ -109,6 +109,10 @@ const firstInstallLine = p.install?.trim().split("\n")[0];
     font: 400 var(--fs-xl) / 1 var(--heading);
     color: var(--text-h);
     background: var(--code-bg);
+  }
+
+  .project__title {
+    flex: 1;
   }
 
   .project__title h3 {
