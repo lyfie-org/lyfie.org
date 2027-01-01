@@ -1,9 +1,13 @@
 {
-  "npmDownloads": 32104,
-  "npmLastMonth": 7933,
-  "luthorVersions": 70,
-  "luthorStars": 13,
-  "dockerPulls": 18169,
-  "papyraStars": 173,
-  "papyraReleases": 11
+  "luthor": {
+    "npmDownloads": 32875,
+    "npmLastMonth": 8121,
+    "releases": 70,
+    "stars": 13
+  },
+  "papyra": {
+    "dockerPulls": 18657,
+    "stars": 173,
+    "releases": 12
+  }
 }

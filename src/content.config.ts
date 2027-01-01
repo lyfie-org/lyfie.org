@@ -21,6 +21,10 @@ const projects = defineCollection({
       status: z.enum(["stable", "beta", "alpha", "planned"]),
       license: z.string().optional(),
       repo: z.string().url().optional(),
+      /** Headline npm package, for the download counts. Never its dependencies. */
+      npm: z.string().optional(),
+      /** Docker Hub image as namespace/name, for the pull count. */
+      docker: z.string().optional(),
       site: z.string().url().optional(),
       docs: z.string().url().optional(),
       /** The one command that gets you started, shown with a copy button. */

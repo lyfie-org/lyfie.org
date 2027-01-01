@@ -13,7 +13,7 @@ const { stats } = Astro.props;
   {stats.map((s, i) => (
     <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
       <span class="stats__value">
-        <CountUp value={s.value} />
+        <CountUp value={s.value} stat={s.key} />
       </span>
       {s.href ? (
         <a class="stats__label" href={s.href}>

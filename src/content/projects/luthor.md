@@ -12,6 +12,7 @@ type: library
 status: stable
 license: MIT
 repo: https://github.com/lyfie-org/luthor
+npm: "@lyfie/luthor"
 site: https://www.luthor.fyi
 docs: https://www.luthor.fyi/docs/getting-started/
 install: npm install @lyfie/luthor react react-dom

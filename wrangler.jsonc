@@ -5,9 +5,13 @@
   "workers_dev": true,
   "preview_urls": true,
   "previews": {},
-  // Static assets only: Astro prebuilds every page into dist/. Unknown paths get
-  // dist/404.html with a real 404 status. public/_headers is honoured as-is.
+  // Astro prebuilds every page into dist/. Unknown paths get dist/404.html with a
+  // real 404 status and public/_headers is honoured as-is. The Worker runs only
+  // for /stats.json, which it refreshes from npm, Docker Hub and GitHub.
+  "main": "worker/index.js",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/stats.json"],
     "directory": "./dist",
     "not_found_handling": "404-page"
   }

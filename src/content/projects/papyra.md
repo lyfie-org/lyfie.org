@@ -11,6 +11,7 @@ type: app
 status: stable
 license: GPL-3.0
 repo: https://github.com/lyfie-org/papyra
+docker: lyfie/papyra
 site: https://papyra.app
 docs: https://papyra.app/docs/
 install: |
