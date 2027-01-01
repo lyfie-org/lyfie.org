@@ -75,7 +75,7 @@ function intro(): string[] {
     `Lyfie (${SITE_URL}) is an open-source organisation founded by ${CREATOR_NAME} (${CREATOR_URL}, GitHub ${CREATOR_GITHUB_URL}). Motto: “${TAGLINE}”`,
     "Everything it makes is free: no paid tier, no licence keys, no telemetry, no lock-in, and self-hosted wherever it can be. All work happens in public at " +
       `${GITHUB_ORG_URL}.`,
-    "Built with love by developers, with AI assistance. How it's made: https://www.lyfie.org/manifesto/#how-its-made",
+    "Built with love by an engineer, with AI assistance. How it's made: https://www.lyfie.org/manifesto/#how-its-made",
     ""
   ];
 }

@@ -30,7 +30,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What are you building next?",
-    a: "Three self-hosted apps. Dabu is for personal finance and is not public yet. iamalive is a handbook for the people you would leave behind, and Sweeprr cleans up media servers that run Jellyfin, Radarr and Sonarr; both are early builds with public code. All three will be free and keep your data on your own machine."
+    a: "Three self-hosted apps. Dabu is for personal finance. lifegoeson is a handbook for the people you would leave behind, and Sweeprr cleans up media servers that run Jellyfin, Radarr and Sonarr; none of the three is released yet. All three will be free and keep your data on your own machine."
   },
   {
     q: "Who makes Lyfie?",
