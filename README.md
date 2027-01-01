@@ -50,9 +50,9 @@ Other scripts:
 
 ## Deploy
 
-`.github/workflows/site.yml` runs on push only:
+Cloudflare Workers Builds is connected to this repository and deploys on push:
 
 - `development` uploads a preview version, served at `development-lyfie-org.<subdomain>.workers.dev`.
 - `main` deploys to production.
 
-It needs two repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+The build settings live in the Cloudflare dashboard, under the `lyfie-org` Worker. `.github/workflows/site.yml` runs the checks on both branches and does not deploy.
