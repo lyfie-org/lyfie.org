@@ -58,7 +58,6 @@ function readers({ npm, docker, repo }) {
   if (npm) {
     out.npmDownloads = () => npmAllTime(npm);
     out.npmLastMonth = () => npmPoint(npm, "last-month");
-    out.releases = async () => Object.keys((await npmRegistry(npm)).versions).length;
   }
   if (docker)
     out.dockerPulls = async () =>
@@ -66,7 +65,7 @@ function readers({ npm, docker, repo }) {
   if (repo) {
     out.stars = async () =>
       (await json(`https://api.github.com/repos/${repo}`)).stargazers_count;
-    out.releases ??= () => githubReleases(repo);
+    out.releases = () => githubReleases(repo);
   }
   return out;
 }

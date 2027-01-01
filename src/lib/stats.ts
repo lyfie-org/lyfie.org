@@ -58,7 +58,7 @@ const PROJECT_STATS: Record<string, [Metric, string][]> = {
   luthor: [
     ["npmDownloads", "npm downloads"],
     ["npmLastMonth", "Downloads last month"],
-    ["releases", "Versions shipped"]
+    ["releases", "Releases shipped"]
   ]
 };
 
